@@ -1,4 +1,5 @@
 import { BidirectionalFlowDiagram } from "@/components/bidirectional-flow-diagram";
+import { TOOLS } from "@/lib/tools/catalog";
 import Link from "next/link";
 
 const SCENARIOS = [
@@ -57,23 +58,70 @@ const STEPS = [
 export default function Home() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-12 sm:px-6 sm:py-20">
-      {/* Hero + flow + choice */}
+      {/* Tools hero */}
       <section className="space-y-8">
         <div className="space-y-5">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">
-            Jastip Community / Komunitas Jastip
+            Tools Jepang / 便利ツール
           </p>
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
+            Hitung jastip, gaji, dan biaya hidup di Jepang —{" "}
+            <span className="text-emerald-700 dark:text-emerald-400">gratis</span>.
+          </h1>
+          <p className="max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Tanpa login. Untuk WNI di Jepang dan yang mau jastip.
+            <span className="mt-1 block text-base">
+              ログイン不要。在日インドネシア人・買い物代行向けの無料計算ツール。
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/tools"
+              className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              Lihat semua tools →
+            </Link>
+            <Link
+              href="/tools/jastip"
+              className="rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            >
+              Kalkulator Jastip
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TOOLS.slice(0, 3).map((tool) => (
+            <Link
+              key={tool.slug}
+              href={tool.href}
+              className="rounded-2xl border border-zinc-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-emerald-800"
+            >
+              <span className="text-xl" aria-hidden>
+                {tool.icon}
+              </span>
+              <h2 className="mt-2 text-sm font-semibold">{tool.titleId}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                {tool.blurbId}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Board section */}
+      <section className="space-y-8 border-t border-zinc-200 pt-14 dark:border-zinc-800">
+        <div className="space-y-5">
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-zinc-500">
+            Papan titip / 掲示板
+          </p>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
             日本とインドネシアを、
             <span className="text-emerald-700 dark:text-emerald-400"> 欲しいもの</span>
             でつなぐ。
-          </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            JastipJP は無料の掲示板です。日本→インドネシア、インドネシア→日本、
-            どちらの titip もOK。Komunitas kecil pun bisa mulai cepat.
-          </p>
-          <p className="text-sm text-zinc-500 dark:text-zinc-500">
-            決済・配送の保証はありません。取引は当事者間で行います。{" "}
+          </h2>
+          <p className="max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Wants（欲しい）と Offers（買えます）を無料で投稿。取引は当事者間で。{" "}
             <Link href="/safety" className="text-emerald-700 underline dark:text-emerald-400">
               安全ガイド
             </Link>
@@ -215,29 +263,29 @@ export default function Home() {
       {/* CTA */}
       <section className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-6 text-center dark:border-emerald-900 dark:bg-emerald-950/30 sm:p-8">
         <h2 className="text-xl font-semibold text-emerald-950 dark:text-emerald-100">
-          Siap coba? / 試してみる
+          Mulai dari tools gratis
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-emerald-900/80 dark:text-emerald-100/80">
-          無料・ベータ版です。まずは投稿を1件見るか、自分で投稿してみてください。
+          Tidak perlu akun. Coba hitung jastip atau gaji Jepang dulu.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link
-            href="/wants/new"
+            href="/tools/jastip"
             className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
           >
-            + New Want
+            Kalkulator Jastip
           </Link>
           <Link
-            href="/offers/new"
+            href="/tools/gaji"
             className="rounded-full border border-emerald-300 bg-white px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-zinc-950 dark:text-emerald-100"
           >
-            + New Offer
+            Kalkulator Gaji
           </Link>
           <Link
-            href="/login"
+            href="/tools"
             className="rounded-full px-5 py-2.5 text-sm font-medium text-emerald-800 underline-offset-4 hover:underline dark:text-emerald-300"
           >
-            ログイン
+            Semua tools
           </Link>
         </div>
       </section>

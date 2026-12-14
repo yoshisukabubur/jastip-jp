@@ -17,9 +17,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JastipJP — Papan titip Jepang ↔ Indonesia",
+  title: {
+    default: "JastipJP — Tools Jepang & papan titip JP↔ID",
+    template: "%s | JastipJP",
+  },
   description:
-    "掲示板で日本とインドネシアの代行をつなぐ。Wants（欲しいもの）と Offers（買えます）を無料で投稿。",
+    "Kalkulator jastip, gaji Jepang, yen–rupiah, dan papan titip gratis Jepang ↔ Indonesia.",
 };
 
 export const dynamic = "force-dynamic";

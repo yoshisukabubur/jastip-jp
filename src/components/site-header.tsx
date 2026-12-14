@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const nav = [
+  { href: "/tools", label: "Tools", sublabel: "計算", icon: "🧮" },
   { href: "/wants", label: "Wants", sublabel: "欲しい", icon: "🎯" },
   { href: "/offers", label: "Offers", sublabel: "買えます", icon: "🛍️" },
   { href: "/trends", label: "Trends", sublabel: "話題", icon: "📈" },
