@@ -1,3 +1,4 @@
+import { DbUnavailableNotice } from "@/components/db-unavailable-notice";
 import { ListingSearchForm } from "@/components/listing-search-form";
 import { ListingCard } from "@/components/listing-card";
 import { firstImageUrl, formatRelativeTime } from "@/lib/image-urls";
@@ -43,27 +44,38 @@ export default async function OffersPage({
 }) {
   const params = await searchParams;
   const filters = parseListingSearchParams(params);
-  const supabase = await createClient();
 
-  let dbQuery = supabase
-    .from("offers")
-    .select(
-      "id, title, description, category, status, image_urls, created_at, shop_in_japan_on, heading_to_indonesia_on, order_cutoff_on, schedule_note, is_seed",
-    );
+  let rows: OfferRow[] = [];
+  let dbOk = true;
+  try {
+    const supabase = await createClient();
+    let dbQuery = supabase
+      .from("offers")
+      .select(
+        "id, title, description, category, status, image_urls, created_at, shop_in_japan_on, heading_to_indonesia_on, order_cutoff_on, schedule_note, is_seed",
+      );
 
-  if (filters.category) {
-    dbQuery = dbQuery.ilike("category", `%${filters.category}%`);
-  }
-  if (filters.status) {
-    dbQuery = dbQuery.eq("status", filters.status);
-  }
-  if (filters.q) {
-    const pattern = `%${filters.q}%`;
-    dbQuery = dbQuery.or(`title.ilike.${pattern},description.ilike.${pattern}`);
-  }
+    if (filters.category) {
+      dbQuery = dbQuery.ilike("category", `%${filters.category}%`);
+    }
+    if (filters.status) {
+      dbQuery = dbQuery.eq("status", filters.status);
+    }
+    if (filters.q) {
+      const pattern = `%${filters.q}%`;
+      dbQuery = dbQuery.or(
+        `title.ilike.${pattern},description.ilike.${pattern}`,
+      );
+    }
 
-  const { data: offers } = await dbQuery.order("created_at", { ascending: false });
-  const rows = (offers ?? []) as OfferRow[];
+    const { data: offers, error } = await dbQuery.order("created_at", {
+      ascending: false,
+    });
+    if (error) throw error;
+    rows = (offers ?? []) as OfferRow[];
+  } catch {
+    dbOk = false;
+  }
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-4 py-12">
@@ -74,61 +86,68 @@ export default async function OffersPage({
             日本で買える商品・代行可能な出品。Penawaran proxy dari Jepang.
           </p>
         </div>
-        <Link
-          href="/offers/new"
-          className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-        >
-          New offer / 投稿する
-        </Link>
+        {dbOk ? (
+          <Link
+            href="/offers/new"
+            className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          >
+            New offer / 投稿する
+          </Link>
+        ) : null}
       </div>
-      {params.deleted ? (
+      {!dbOk ? <DbUnavailableNotice /> : null}
+      {dbOk && params.deleted ? (
         <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
           投稿を削除しました。
         </p>
       ) : null}
 
-      <ListingSearchForm
-        basePath="/offers"
-        q={filters.q}
-        category={filters.category}
-        status={filters.status}
-        statusOptions={OFFER_STATUSES}
-      />
+      {dbOk ? (
+        <>
+          <ListingSearchForm
+            basePath="/offers"
+            q={filters.q}
+            category={filters.category}
+            status={filters.status}
+            statusOptions={OFFER_STATUSES}
+          />
 
-      <div className="space-y-4">
-        {rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-10 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
-            {filters.hasFilters
-              ? "条件に合う投稿がありません。別のキーワードを試してください。"
-              : "まだOffers投稿がありません。Belum ada offers, bagikan yang bisa kamu belikan."}
-          </p>
-        ) : (
-          rows.map((o) => {
-            const schedule: OfferSchedule = {
-              shop_in_japan_on: o.shop_in_japan_on,
-              heading_to_indonesia_on: o.heading_to_indonesia_on,
-              order_cutoff_on: o.order_cutoff_on,
-              schedule_note: o.schedule_note,
-            };
-            const lines = offerScheduleLines(schedule);
-            return (
-              <ListingCard
-                key={o.id}
-                href={`/offers/${o.id}`}
-                title={o.title}
-                category={o.category}
-                status={o.status}
-                excerpt={o.description}
-                imageUrl={firstImageUrl(o.image_urls)}
-                scheduleLines={lines}
-                scheduleExpired={offerScheduleExpired(schedule)}
-                isSample={o.is_seed}
-                meta={`更新 / Diperbarui ${formatRelativeTime(o.created_at)}`}
-              />
-            );
-          })
-        )}
-      </div>
+          <div className="space-y-4">
+            {rows.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-10 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                {filters.hasFilters
+                  ? "条件に合う投稿がありません。別のキーワードを試してください。"
+                  : "まだOffers投稿がありません。Belum ada offers, bagikan yang bisa kamu belikan."}
+              </p>
+            ) : (
+              rows.map((o) => {
+                const schedule: OfferSchedule = {
+                  shop_in_japan_on: o.shop_in_japan_on,
+                  heading_to_indonesia_on: o.heading_to_indonesia_on,
+                  order_cutoff_on: o.order_cutoff_on,
+                  schedule_note: o.schedule_note,
+                };
+                const lines = offerScheduleLines(schedule);
+                return (
+                  <ListingCard
+                    key={o.id}
+                    href={`/offers/${o.id}`}
+                    title={o.title}
+                    category={o.category}
+                    status={o.status}
+                    excerpt={o.description}
+                    imageUrl={firstImageUrl(o.image_urls)}
+                    scheduleLines={lines}
+                    scheduleExpired={offerScheduleExpired(schedule)}
+                    isSample={o.is_seed}
+                    meta={`更新 / Diperbarui ${formatRelativeTime(o.created_at)}`}
+                  />
+                );
+              })
+            )}
+          </div>
+        </>
+      ) : null}
     </main>
   );
 }
